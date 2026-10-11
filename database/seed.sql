@@ -4,7 +4,7 @@ USE feedrentaldb;
 
 START TRANSACTION;
 
--- 1. 20 Sample Customers
+-- 1. 20 Sample Customers.
 INSERT INTO customer (firstname, lastname, email)
 SELECT seed.firstname, seed.lastname, seed.email
 FROM (
