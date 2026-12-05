@@ -1,0 +1,10 @@
+<%- include('partials/head') %>
+<div class="page-heading"><div><a class="back-link" href="/<%= resource %>">Back to <%= resource %></a><h1><%= title %></h1></div><a class="button secondary" href="/<%= resource %>/<%= record.id %>/edit">Edit</a></div>
+<section class="panel">
+  <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+  <% if (resource === 'equipment') { %><div><img class="detail-image" src="<%= imageFor(record.equipmentname, record.id) %>" alt="Equipment: <%= record.equipmentname %>"></div><% } %>
+  <dl><% for (const field of config.fields) { %><dt><%= field.label %></dt><dd><% if (field.key === 'categoryid') { %><%= record.categoryname %><% } else if (field.key === 'dailyrate') { %><%= money(record.dailyrate) %><% } else { %><%= record[field.key] == null || record[field.key] === '' ? '—' : record[field.key] %><% } %></dd><% } %></dl>
+  <% if (resource === 'customers') { %><p><a href="/customers/<%= record.id %>/rentals">View Rental History</a></p><% } %>
+  <details class="delete-confirm"><summary>Delete <%= config.singular.toLowerCase() %></summary><p>Delete this <%= config.singular.toLowerCase() %>?</p><form method="post" action="/<%= resource %>/<%= record.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button danger" type="submit">Delete</button></form></details>
+</section>
+<%- include('partials/footer') %>

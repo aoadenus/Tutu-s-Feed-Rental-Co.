@@ -1,0 +1,7 @@
+<%- include('partials/head') %>
+<div class="page-heading"><div><a class="back-link" href="/<%= resource %>">Back to <%= resource %></a><h1><%= title %></h1></div><a class="button secondary" href="/<%= resource %>/<%= record.id %>/edit">Edit</a></div>
+<section class="panel"><% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+<dl><dt>Customer</dt><dd><%= record.customername %></dd><dt>Equipment</dt><dd><%= record.equipmentname %></dd><dt>Quantity</dt><dd><%= record.quantity %></dd><dt>Date</dt><dd><%= dateLabel(record.date) %></dd></dl>
+<details class="delete-confirm"><summary>Delete <%= singular.toLowerCase() %></summary><p>Delete this <%= singular.toLowerCase() %>? Available stock will <%= resource === 'rentals' ? 'increase' : 'decrease' %> by <%= record.quantity %>.</p><form method="post" action="/<%= resource %>/<%= record.id %>/delete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button danger" type="submit">Delete</button></form></details>
+</section>
+<%- include('partials/footer') %>

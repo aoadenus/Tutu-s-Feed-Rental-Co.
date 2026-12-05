@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+<div class="page-heading"><h1><%= title %></h1><a class="button" href="/<%= resource %>/new">Add <%= config.singular %></a></div>
+<section class="panel">
+  <% if (!records.length) { %>
+    <div class="empty"><p>No <%= resource %> found.</p></div>
+  <% } else { %>
+    <div class="table-wrap"><table><thead><tr><% for (const column of config.columns) { %><th scope="col"><%= column.label %></th><% } %><th scope="col">Actions</th></tr></thead>
+    <tbody><% for (const row of records) { %><tr>
+      <% for (const column of config.columns) { %><td>
+        <% if (column.key === 'name') { %><% if (resource === 'equipment') { %><img class="table-image" src="<%= imageFor(row.equipmentname, row.id) %>" alt=""><% } %><a class="row-title" href="/<%= resource %>/<%= row.id %>"><%= config.name(row) %></a>
+        <% } else if (column.key === 'dailyrate') { %><%= money(row[column.key]) %>
+        <% } else { %><%= row[column.key] == null || row[column.key] === '' ? '—' : row[column.key] %><% } %>
+      </td><% } %>
+      <td><a href="/<%= resource %>/<%= row.id %>">View</a> · <a href="/<%= resource %>/<%= row.id %>/edit">Edit</a></td></tr><% } %></tbody></table></div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

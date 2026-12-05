@@ -1,0 +1,8 @@
+<header class="site-header">
+  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">T</span><span>Tutu's <small>Feed &amp; Rental Co.</small></span></a>
+  <nav aria-label="Main navigation">
+    <% for (const [url, label] of [['/', 'Dashboard'], ['/customers', 'Customers'], ['/categories', 'Categories'], ['/equipment', 'Equipment'], ['/rentals', 'Rentals'], ['/returns', 'Returns'], ['/inventory', 'Inventory']]) { %>
+      <a href="<%= url %>" <%= path === url || (url !== '/' && path.startsWith(url + '/')) ? 'aria-current=page' : '' %>><%= label %></a>
+    <% } %>
+  </nav>
+</header>

@@ -1,0 +1,5 @@
+<%- include('partials/head') %>
+<div class="page-heading"><h1>Inventory</h1><a class="button secondary" href="/equipment">Manage Equipment</a></div>
+<section class="panel"><% if (!equipment.length) { %><div class="empty"><p>No inventory found.</p></div><% } else { %>
+<div class="table-wrap"><table><thead><tr><th scope="col">Equipment</th><th scope="col">Category</th><th scope="col">Daily rate</th><th scope="col">Available</th><th scope="col">Status</th></tr></thead><tbody><% for (const row of equipment) { %><tr><td><img class="table-image" src="<%= imageFor(row.equipmentname, row.id) %>" alt=""><%= row.equipmentname %></td><td><%= row.categoryname %></td><td><%= money(row.dailyrate) %></td><td><%= row.quantityavailable %></td><td><span class="stock-status <%= Number(row.quantityavailable) === 0 ? 'out' : Number(row.quantityavailable) <= 2 ? 'low' : '' %>"><%= Number(row.quantityavailable) === 0 ? 'Out of Stock' : Number(row.quantityavailable) <= 2 ? 'Low Stock' : 'Available' %></span></td></tr><% } %></tbody></table></div><% } %></section>
+<%- include('partials/footer') %>

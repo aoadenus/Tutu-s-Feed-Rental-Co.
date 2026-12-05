@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<div class="page-heading"><div><a class="back-link" href="/<%= resource %>">Back to <%= resource %></a><h1><%= title %></h1></div></div>
+<section class="panel form-panel">
+<% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+<% if (resource === 'returns') { %>
+  <form method="get" action="/returns/<%= editing ? record.id + '/edit' : 'new' %>">
+    <div class="field"><label for="customer-choice">Choose customer</label><select id="customer-choice" name="customerid" required><option value="">Choose a customer</option><% customers.forEach((customer, index) => { %><option value="<%= customer.id %>" <%= String(record.customerid) === String(customer.id) ? 'selected' : '' %>><%= customer.firstname %> <%= customer.lastname %> — <%= customer.email %><% if (customers.filter(c => c.firstname === customer.firstname && c.lastname === customer.lastname && c.email === customer.email).length > 1) { %> (matching record <%= index + 1 %>)<% } %></option><% }) %></select></div>
+    <button class="button secondary" type="submit">Show rented items</button>
+  </form>
+  <hr>
+<% } %>
+<form method="post" action="/<%= resource %><%= editing ? '/' + record.id + '/update' : '' %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% if (resource === 'returns') { %>
+    <input type="hidden" name="customerid" value="<%= record.customerid || '' %>">
+    <% if (!record.customerid) { %><p>Choose a customer to see what they can return.</p><% } else if (!equipment.length) { %><p>This customer has no equipment available to return.</p><% } %>
+  <% } else { %>
+    <div class="field"><label for="customerid">Customer *</label><select id="customerid" name="customerid" required><option value="">Choose a customer</option><% customers.forEach((customer, index) => { %><option value="<%= customer.id %>" <%= String(record.customerid) === String(customer.id) ? 'selected' : '' %>><%= customer.firstname %> <%= customer.lastname %> — <%= customer.email %><% if (customers.filter(c => c.firstname === customer.firstname && c.lastname === customer.lastname && c.email === customer.email).length > 1) { %> (matching record <%= index + 1 %>)<% } %></option><% }) %></select></div>
+  <% } %>
+  <div class="field"><label for="equipmentid">Equipment *</label><select id="equipmentid" name="equipmentid" required <%= resource === 'returns' && !equipment.length ? 'disabled' : '' %>><option value="">Choose equipment</option><% for (const item of equipment) { %><option value="<%= item.id %>" <%= String(record.equipmentid) === String(item.id) ? 'selected' : '' %>><%= item.equipmentname %> — <%= resource === 'returns' ? item.outstanding + ' returnable' : item.quantityavailable + ' available' %></option><% } %></select></div>
+  <div class="field"><label for="quantity">Quantity *</label><input id="quantity" name="quantity" type="number" min="1" max="4294967295" step="1" value="<%= record.quantity || '' %>" required></div>
+  <div class="actions"><button class="button" type="submit" <%= resource === 'returns' && !equipment.length ? 'disabled' : '' %>>Save</button><a class="button secondary" href="/<%= resource %>">Cancel</a></div>
+</form></section>
+<%- include('partials/footer') %>

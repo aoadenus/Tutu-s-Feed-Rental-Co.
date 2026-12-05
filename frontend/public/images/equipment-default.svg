@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Equipment illustration">
+  <rect width="640" height="360" fill="#e7eddf"/>
+  <path d="M0 245c130-55 250-45 360 2s190 40 280-4v117H0z" fill="#b5c5a1"/>
+  <path d="M0 291c150-55 305-46 455 1s150 22 185 15v53H0z" fill="#6c8c62"/>
+  <circle cx="488" cy="90" r="37" fill="#d9b866"/>
+  <path d="M170 220h235l-25-57H220zm70-57v-44h95v44M205 220v25m163-25v25" fill="none" stroke="#31533b" stroke-width="12" stroke-linejoin="round"/>
+  <circle cx="215" cy="245" r="28" fill="#31533b"/><circle cx="365" cy="245" r="28" fill="#31533b"/>
+</svg>

@@ -4,7 +4,6 @@ from decimal import Decimal, InvalidOperation
 import re
 
 from flask import Flask, jsonify, request
-import mysql.connector
 from mysql.connector import Error, IntegrityError
 
 from db import get_db_connection
@@ -239,13 +238,19 @@ def basic_create(resource):
 
 def basic_update(resource, record_id):
     config = BASIC_TABLES[resource]
-    values = parse_basic_data(resource, require_json())
+    data = require_json()
+    values = parse_basic_data(resource, data)
+    expected_stock = None
+    if resource == "equipment" and "expectedquantityavailable" in data:
+        expected_stock = unsigned_integer(data["expectedquantityavailable"], "expectedquantityavailable", allow_zero=True)
     columns = config["fields"]
     assignments = ", ".join(f"{column} = %s" for column in columns)
     with database_session(write=True) as cursor:
         # A stock edit must use the same row lock as equipment checkouts/returns.
         if resource == "equipment":
-            lock_equipment(cursor, (record_id,))
+            stock = lock_equipment(cursor, (record_id,))
+            if expected_stock is not None and stock[record_id] != expected_stock:
+                raise APIProblem("Equipment stock changed; reload before saving", 409)
             ensure_exists(cursor, "category", values["categoryid"], "Category")
         else:
             ensure_exists(cursor, config["table"], record_id)
@@ -464,7 +469,7 @@ def peek_and_lock_transaction(cursor, table, transaction_id, new_equipment_id=No
 
 def transaction_update(resource, transaction_id):
     table = TRANSACTION_TABLES[resource]
-    updated = transaction_data()  
+    updated = transaction_data()
     with database_session(write=True) as cursor:
         original, stock = peek_and_lock_transaction(
             cursor, table, transaction_id, updated["equipmentid"]
@@ -475,7 +480,7 @@ def transaction_update(resource, transaction_id):
         old_qty = int(original["quantity"])
         new_qty = updated["quantity"]
 
-        
+
         stock_changes, pair_changes = {}, {}
         if resource == "rentals":
             combine_delta(stock_changes, original["equipmentid"], old_qty)

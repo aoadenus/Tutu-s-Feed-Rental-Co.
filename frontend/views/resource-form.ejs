@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<div class="page-heading"><div><a class="back-link" href="/<%= resource %>">Back to <%= resource %></a><h1><%= title %></h1></div></div>
+<section class="panel form-panel">
+  <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/<%= resource %><%= editing ? '/' + record.id + '/update' : '' %>" <% if (resource === 'equipment') { %>enctype="multipart/form-data"<% } %>>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (resource === 'equipment' && editing) { %><input type="hidden" name="expectedquantityavailable" value="<%= record.expectedquantityavailable == null ? record.quantityavailable : record.expectedquantityavailable %>"><% } %>
+    <% for (const field of config.fields) { %>
+      <div class="field"><label for="<%= field.key %>"><%= field.label %><% if (field.required) { %> <span aria-hidden="true">*</span><% } %></label>
+      <% if (field.type === 'category') { %>
+        <select id="<%= field.key %>" name="<%= field.key %>" required><option value="">Choose a category</option><% for (const category of categories) { %><option value="<%= category.id %>" <%= String(record.categoryid) === String(category.id) ? 'selected' : '' %>><%= category.categoryname %></option><% } %></select>
+      <% } else if (field.type === 'textarea') { %>
+        <textarea id="<%= field.key %>" name="<%= field.key %>" maxlength="<%= field.max %>" rows="4"><%= record[field.key] || '' %></textarea>
+      <% } else { %>
+        <input id="<%= field.key %>" name="<%= field.key %>" type="<%= field.type || 'text' %>" value="<%= record[field.key] == null ? '' : record[field.key] %>" <%= field.required ? 'required' : '' %> <% if (field.type === 'number') { %>min="<%= field.min %>" max="<%= field.max %>" step="<%= field.step %>"<% } else if (field.max) { %>maxlength="<%= field.max %>"<% } %>>
+      <% } %></div>
+    <% } %>
+    <% if (resource === 'equipment') { %>
+      <div class="field"><label for="image">Image (optional)</label><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"><p class="hint">JPEG, PNG, or WebP; maximum 5 MB.</p></div>
+    <% } %>
+    <div class="actions"><button class="button" type="submit">Save</button><a class="button secondary" href="/<%= resource %>">Cancel</a></div>
+  </form>
+</section>
+<%- include('partials/footer') %>

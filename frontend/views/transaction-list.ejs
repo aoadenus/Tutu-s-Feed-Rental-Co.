@@ -1,0 +1,6 @@
+<%- include('partials/head') %>
+<div class="page-heading"><h1><%= title %></h1><a class="button" href="/<%= resource %>/new">New <%= singular %></a></div>
+<section class="panel"><% if (!records.length) { %><div class="empty"><p>No <%= resource %> found.</p></div><% } else { %>
+  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Equipment</th><th>Quantity</th><th>Actions</th></tr></thead><tbody><% for (const row of records) { %><tr><td><%= dateLabel(row.date) %></td><td><%= row.customername %></td><td><%= row.equipmentname %></td><td><%= row.quantity %></td><td><a href="/<%= resource %>/<%= row.id %>">View</a> · <a href="/<%= resource %>/<%= row.id %>/edit">Edit</a></td></tr><% } %></tbody></table></div>
+<% } %></section>
+<%- include('partials/footer') %>

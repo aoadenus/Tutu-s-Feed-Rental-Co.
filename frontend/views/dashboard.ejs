@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+<h1>Welcome to Tutu's Feed &amp; Rental Co.</h1>
+<img class="dashboard-image" src="/images/dashboard-farm-team.png" alt="Farm team with a tractor and produce">
+<div class="actions"><a class="button" href="/rentals/new">New Rental</a><a class="button secondary" href="/inventory">View Inventory</a></div>
+<section>
+  <h2>Overview</h2>
+  <dl class="stats"><div><dt>Customers</dt><dd><%= customers %></dd></div><div><dt>Equipment</dt><dd><%= items %></dd></div><div><dt>Available units</dt><dd><%= available %></dd></div><div><dt>Units out on rent</dt><dd><%= outstanding %></dd></div></dl>
+</section>
+<section>
+  <div class="section-heading"><h2>Low and out of stock</h2><a href="/inventory">View Inventory</a></div>
+  <% if (!lowStock.length) { %><p>No equipment is currently low on stock.</p><% } else { %><div class="table-wrap"><table><thead><tr><th scope="col">Equipment</th><th scope="col">Category</th><th scope="col">Available</th></tr></thead><tbody><% for (const row of lowStock) { %><tr><td><%= row.equipmentname %></td><td><%= row.categoryname %></td><td><%= row.quantityavailable %></td></tr><% } %></tbody></table></div><% } %>
+</section>
+<%- include('partials/footer') %>

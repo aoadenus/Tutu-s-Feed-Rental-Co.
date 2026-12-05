@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Tutu's Feed &amp; Rental Co.</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<%- include('nav') %>
+<main id="main" class="main">
+  <% if (notice) { %><div class="notice" role="status"><%= notice %></div><% } %>
