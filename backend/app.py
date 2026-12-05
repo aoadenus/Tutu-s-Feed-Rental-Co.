@@ -1,6 +1,8 @@
 from contextlib import contextmanager
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+import hmac
+import os
 import re
 
 from flask import Flask, jsonify, request
@@ -9,6 +11,25 @@ from mysql.connector import Error, IntegrityError
 from db import get_db_connection
 
 app = Flask(__name__)
+APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+FLASK_API_KEY = os.getenv("FLASK_API_KEY")
+if APP_ENV == "production" and not FLASK_API_KEY:
+    raise RuntimeError("FLASK_API_KEY is required when APP_ENV=production")
+app.config.update(APP_ENV=APP_ENV, FLASK_API_KEY=FLASK_API_KEY)
+
+
+@app.before_request
+def require_api_key():
+    if app.config["APP_ENV"] != "production" or request.path == "/api/health":
+        return None
+
+    expected_key = app.config.get("FLASK_API_KEY")
+    supplied_key = request.headers.get("X-API-Key", "")
+    if expected_key and hmac.compare_digest(
+        supplied_key.encode("utf-8"), expected_key.encode("utf-8")
+    ):
+        return None
+    return jsonify({"error": "Unauthorized"}), 401
 
 BASIC_TABLES = {
     "customers": {

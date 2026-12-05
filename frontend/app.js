@@ -10,7 +10,11 @@ const { uploadEquipmentImage, imageDirectory } = require('./services/resources')
 
 function createApp(options = {}) {
   const app = express();
-  const api = options.api || createApi(process.env.API_BASE_URL);
+  const apiKey = options.apiKey || process.env.FLASK_API_KEY;
+  if (process.env.NODE_ENV === 'production' && !apiKey) {
+    throw new Error('FLASK_API_KEY is required in production');
+  }
+  const api = options.api || createApi(process.env.API_BASE_URL, apiKey);
   const secret = options.csrfSecret || process.env.CSRF_SECRET;
   if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
   app.set('view engine', 'ejs');

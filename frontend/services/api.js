@@ -1,11 +1,13 @@
 const axios = require('axios');
 
-function createApi(baseURL) {
+function createApi(baseURL, apiKey) {
   if (!baseURL) throw new Error('API_BASE_URL is required');
+  const headers = { Accept: 'application/json' };
+  if (apiKey) headers['X-API-Key'] = apiKey;
   return axios.create({
     baseURL: baseURL.replace(/\/$/, ''),
     timeout: 8000,
-    headers: { Accept: 'application/json' }
+    headers
   });
 }
 

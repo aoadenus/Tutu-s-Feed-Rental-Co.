@@ -365,20 +365,35 @@ test('linked-record warning appears only after the backend rejects deletion', as
   assert.match(failed, /linked to other records and cannot be changed or deleted/i);
 });
 
+test('production Express startup requires the Flask API key', () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+  const originalApiKey = process.env.FLASK_API_KEY;
+  process.env.NODE_ENV = 'production';
+  delete process.env.FLASK_API_KEY;
+  try {
+    assert.throws(() => createApp({ api: mockApi() }), /FLASK_API_KEY is required in production/);
+  } finally {
+    if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = originalNodeEnv;
+    if (originalApiKey === undefined) delete process.env.FLASK_API_KEY;
+    else process.env.FLASK_API_KEY = originalApiKey;
+  }
+});
+
 test('HTTP API client sends the expected JSON through Express to an isolated mock server', async t => {
   const calls = [];
   const backend = http.createServer((request, response) => {
     let body = '';
     request.on('data', chunk => { body += chunk; });
     request.on('end', () => {
-      calls.push({ method: request.method, url: request.url, body });
+      calls.push({ method: request.method, url: request.url, body, apiKey: request.headers['x-api-key'] });
       response.writeHead(201, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify({ message: 'Customer created', id: 2 }));
     });
   });
   await new Promise(resolve => backend.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise(resolve => backend.close(resolve)));
-  const api = createApi(`http://127.0.0.1:${backend.address().port}/api`);
+  const api = createApi(`http://127.0.0.1:${backend.address().port}/api`, 'test-flask-api-key');
   const { base, form } = await setup(t, api);
   const { cookie, token } = await form('/customers/new');
   const response = await fetch(base + '/customers', {
@@ -388,5 +403,10 @@ test('HTTP API client sends the expected JSON through Express to an isolated moc
   assert.equal(response.status, 303);
   assert.equal(calls[0].method, 'POST');
   assert.equal(calls[0].url, '/api/customers');
+  assert.equal(calls[0].apiKey, 'test-flask-api-key');
   assert.deepEqual(JSON.parse(calls[0].body), { firstname: 'Avery', lastname: 'Farmer', email: 'avery@example.com' });
+
+  const localApi = createApi(`http://127.0.0.1:${backend.address().port}/api`);
+  await localApi.get('/health');
+  assert.equal(calls[1].apiKey, undefined);
 });
